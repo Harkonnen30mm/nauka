@@ -1,0 +1,16 @@
+# nauka.harkonnen.eu
+
+Statyczna strona z quizami i fiszkami na studia. Bez serwera i bazy danych.
+Można ją otworzyć lokalnie (dwuklik w index.html) albo wrzucić na dowolny hosting / GitHub Pages.
+
+## Dodanie przedmiotu
+1. Skopiuj `data/bhp.js` jako `data/nowy.js`, zmień id, nazwę, działy i pytania.
+2. Dopisz wpis w `data/przedmioty.js`.
+3. Dopisz `<script src="data/nowy.js"></script>` w `index.html`.
+
+Format pytania: `[nr działu, "pytanie", ["odp1","odp2",...], indeks poprawnej od 0, "wyjaśnienie"]`.
+Pytania prawda/fałsz: odpowiedzi dokładnie `["PRAWDA","FAŁSZ"]` (nie są wtedy tasowane).
+
+## GitHub Pages
+Repo → Settings → Pages → Branch `main`, folder `/ (root)` → Save.
+Plik `CNAME` ustawia domenę `nauka.harkonnen.eu`. W EuroDNS: rekord CNAME `nauka` → `harkonnen30mm.github.io`.
