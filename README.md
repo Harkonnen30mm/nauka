@@ -14,3 +14,8 @@ Pytania prawda/fałsz: odpowiedzi dokładnie `["PRAWDA","FAŁSZ"]` (nie są wted
 ## GitHub Pages
 Repo → Settings → Pages → Branch `main`, folder `/ (root)` → Save.
 Plik `CNAME` ustawia domenę `nauka.harkonnen.eu`. W EuroDNS: rekord CNAME `nauka` → `harkonnen30mm.github.io`.
+
+## Przedmioty z hasłem
+Plik `data/<id>.js` może zawierać zaszyfrowane pytania (`window.NAUKA_LOCKED`) zamiast jawnych.
+Strona prosi o hasło i odszyfrowuje je w przeglądarce (AES-GCM + PBKDF2). Bez hasła treść jest nieczytelna, nawet w publicznym repo.
+Odszyfrowanie działa tylko przez https (albo lokalnie z pliku).
