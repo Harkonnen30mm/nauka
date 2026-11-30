@@ -1,0 +1,7 @@
+// Lista przedmiotów na stronie głównej. Nowy przedmiot = nowy wpis tutaj
+// + plik data/<id>.js + linijka <script src="data/<id>.js"> w index.html.
+window.NAUKA_PRZEDMIOTY = [
+  { id: "ekonomia", nazwa: "Ekonomia" },
+  { id: "bhp", nazwa: "Podstawy BHP" }
+];
+window.NAUKA_DATA = window.NAUKA_DATA || {};
