@@ -17,7 +17,7 @@
       good: "Dobrze!", bad: "Źle.", correct: "poprawnych", fix: "Do poprawy", yours: "Twoja: ", right: "Poprawna: ",
       noErr: "Bez błędów. 🦆", again: "Jeszcze raz", flip: "kliknij kartę, żeby ją odwrócić", prev: "← Poprzednia",
       nextC: "Następna →", fin: "Koniec", locked: "chronione hasłem",
-      pwTitle: "Ten przedmiot jest chroniony hasłem.", pw: "Hasło", open: "Otwórz", pwBad: "Złe hasło.", noCrypto: "Ta przeglądarka nie obsługuje odszyfrowania (otwórz stronę przez https)."
+      pwTitle: "Ten przedmiot jest chroniony hasłem.", pw: "Hasło", open: "Otwórz", pwBad: "Złe hasło.", open1: "Pytania otwarte", open1D: "odpowiadasz sam, potem porównujesz", show: "Pokaż odpowiedź", yourA: "Twoja odpowiedź (opcjonalnie)…", knew: "Umiałem ✓", didnt: "Nie umiałem ✗", model: "Wzorcowa odpowiedź", known: "umiałem", noCrypto: "Ta przeglądarka nie obsługuje odszyfrowania (otwórz stronę przez https)."
     },
     sk: {
       pick: "Vyber predmet.", q: "otázok", topics: "tém", choose: "Označ, z čoho sa chceš učiť.",
@@ -28,7 +28,7 @@
       good: "Správne!", bad: "Nesprávne.", correct: "správnych", fix: "Na opravu", yours: "Tvoja: ", right: "Správna: ",
       noErr: "Bez chýb. 🦆", again: "Ešte raz", flip: "klikni na kartu a otoč ju", prev: "← Predchádzajúca",
       nextC: "Ďalšia →", fin: "Koniec", locked: "chránené heslom",
-      pwTitle: "Tento predmet je chránený heslom.", pw: "Heslo", open: "Otvoriť", pwBad: "Nesprávne heslo.", noCrypto: "Prehliadač nepodporuje dešifrovanie (otvor stránku cez https)."
+      pwTitle: "Tento predmet je chránený heslom.", pw: "Heslo", open: "Otvoriť", pwBad: "Nesprávne heslo.", open1: "Otvorené otázky", open1D: "odpovieš sama, potom porovnáš", show: "Ukáž odpoveď", yourA: "Tvoja odpoveď (nepovinné)…", knew: "Vedela som ✓", didnt: "Nevedela som ✗", model: "Vzorová odpoveď", known: "vedela", noCrypto: "Prehliadač nepodporuje dešifrovanie (otvor stránku cez https)."
     }
   };
   function T(subj) { return TXT[(subj && subj.lang) || "pl"] || TXT.pl; }
@@ -141,6 +141,7 @@
       '<button class="mode" data-m="quiz"><b>' + t.quiz + '</b><span>' + t.quizD + '</span></button>' +
       '<button class="mode" data-m="exam"><b>' + t.exam + '</b><span>' + t.examD + '</span></button>' +
       '<button class="mode" data-m="flash"><b>' + t.flash + '</b><span>' + t.flashD + '</span></button>' +
+      (subj.otvorene ? '<button class="mode" data-m="open"><b>' + t.open1 + '</b><span>' + subj.otvorene.length + ' · ' + t.open1D + '</span></button>' : '') +
       '<button class="mode" data-m="wrong"' + (nWrong ? "" : " disabled") + '><b>' + t.wrong + '</b><span>' + nWrong + ' ' + t.wrongD + '</span></button>' +
       "</div></div>" +
       '<button id="back">← ' + t.back + '</button>');
@@ -153,6 +154,13 @@
         var m = btn.getAttribute("data-m");
         var count = +document.getElementById("count").value;
         var pool;
+        if (m === "open") {
+          var selO = [];
+          boxes.forEach(function (b) { if (b.checked) selO.push(+b.value); });
+          var op = subj.otvorene.filter(function (o) { return selO.indexOf(o[0]) !== -1; });
+          if (!op.length) { alert(t.noSel); return; }
+          runOpen(sid, shuffle(op).slice(0, count)); return;
+        }
         if (m === "wrong") {
           pool = all.filter(function (q) { return wrong[q.id]; });
         } else {
@@ -212,6 +220,39 @@
         (bad.length ? '<h2>' + t.fix + '</h2><div class="card review">' + review + "</div>" : '<p class="sub">' + t.noErr + '</p>') +
         '<div class="row"><button class="primary" id="again">' + t.again + '</button><button id="back">← ' + esc(subj.nazwa) + "</button></div>");
       document.getElementById("again").onclick = function () { runQuiz(sid, shuffle(pool), exam); };
+      document.getElementById("back").onclick = function () { viewSubject(sid); };
+    }
+    show();
+  }
+
+  // --- pytania otwarte (samoocena) ---
+  function runOpen(sid, pool) {
+    var subj = DATA[sid], t = T(subj), i = 0, res = [];
+    function show() {
+      var o = pool[i];
+      h('<div class="qmeta"><span>' + esc(subj.wyklady[o[0] - 1]) + "</span><span>" + (i + 1) + " / " + pool.length + "</span></div>" +
+        '<div class="progress"><div style="width:' + (100 * i / pool.length) + '%"></div></div>' +
+        '<div class="card"><div class="question">' + esc(o[1]) + '</div>' +
+        '<textarea id="ans" rows="4" placeholder="' + t.yourA + '" style="width:100%;font:inherit;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical"></textarea>' +
+        '<div id="fb" class="row" style="margin-top:12px"><button class="primary" id="show">' + t.show + '</button></div></div>' +
+        '<div class="row"><button id="quit">' + t.end + '</button></div>');
+      document.getElementById("quit").onclick = finish;
+      document.getElementById("show").onclick = function () {
+        document.getElementById("fb").outerHTML = '<div class="expl"><b>' + t.model + ':</b> ' + esc(o[2]) + '</div>' +
+          '<div class="row" style="margin-top:12px"><button class="primary" id="yes">' + t.knew + '</button><button id="no">' + t.didnt + '</button></div>';
+        document.getElementById("yes").onclick = function () { res.push({ o: o, ok: true }); next(); };
+        document.getElementById("no").onclick = function () { res.push({ o: o, ok: false }); next(); };
+      };
+    }
+    function next() { i++; if (i < pool.length) show(); else finish(); }
+    function finish() {
+      var good = res.filter(function (r) { return r.ok; }).length;
+      var bad = res.filter(function (r) { return !r.ok; });
+      var review = bad.map(function (r) { return '<div class="item"><b>' + esc(r.o[1]) + '</b><div class="right">' + esc(r.o[2]) + '</div></div>'; }).join("");
+      h('<h1>' + t.result + '</h1><div class="card"><div class="score">' + (res.length ? Math.round(100 * good / res.length) : 0) + '%</div><div>' + good + " / " + res.length + " " + t.known + "</div></div>" +
+        (bad.length ? '<h2>' + t.fix + '</h2><div class="card review">' + review + "</div>" : '<p class="sub">' + t.noErr + '</p>') +
+        '<div class="row"><button class="primary" id="again">' + t.again + '</button><button id="back">← ' + esc(subj.nazwa) + "</button></div>");
+      document.getElementById("again").onclick = function () { runOpen(sid, shuffle(pool)); };
       document.getElementById("back").onclick = function () { viewSubject(sid); };
     }
     show();
