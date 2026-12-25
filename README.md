@@ -19,3 +19,9 @@ Plik `CNAME` ustawia domenę `nauka.harkonnen.eu`. W EuroDNS: rekord CNAME `nauk
 Plik `data/<id>.js` może zawierać zaszyfrowane pytania (`window.NAUKA_LOCKED`) zamiast jawnych.
 Strona prosi o hasło i odszyfrowuje je w przeglądarce (AES-GCM + PBKDF2). Bez hasła treść jest nieczytelna, nawet w publicznym repo.
 Odszyfrowanie działa tylko przez https (albo lokalnie z pliku).
+
+## Matematyka
+Zakładka działa inaczej niż quizy: każdy temat ma ściągę i zadania rozwiązane krok po kroku.
+- `matematyka.js`: wyświetlanie. `data/matematyka/spis.js`: lista tematów. `data/matematyka/z1.js` … `z7.js`: treść, wczytywana dopiero po wejściu w temat.
+- We wszystkich tekstach `$…$` to wzór w linijce, a `$$…$$` wzór w osobnej linii (LaTeX).
+- Wzory rysuje KaTeX (licencja MIT), leży lokalnie w `vendor/katex`, więc strona działa też bez internetu.

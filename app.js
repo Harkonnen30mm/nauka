@@ -5,6 +5,7 @@
   var LOCKED = window.NAUKA_LOCKED || {};
   var SUBJECTS = window.NAUKA_PRZEDMIOTY || [];
   var app = document.getElementById("app");
+  var MAT = window.NAUKA_MATEMATYKA; // zakładka Matematyka (matematyka.js)
 
   // --- teksty interfejsu (pl / sk) ---
   var TXT = {
@@ -78,6 +79,7 @@
       });
   }
   function openSubject(sid) {
+    if (metaOf(sid).typ === "matematyka") return MAT.open(sid);
     if (DATA[sid]) return viewSubject(sid);
     if (!LOCKED[sid]) return viewHome();
     var saved = null;
@@ -110,7 +112,8 @@
     location.hash = "";
     var cards = SUBJECTS.map(function (s) {
       var d = DATA[s.id], meta;
-      if (d) meta = d.pytania.length + " " + T(d).q + " · " + d.wyklady.length + " " + T(d).topics;
+      if (s.typ === "matematyka") meta = MAT.meta();
+      else if (d) meta = d.pytania.length + " " + T(d).q + " · " + d.wyklady.length + " " + T(d).topics;
       else if (LOCKED[s.id]) meta = "🔒 " + T(s).locked;
       else return "";
       return '<div class="card subject" data-id="' + s.id + '"><h3>' + esc(s.nazwa) + '</h3><div class="meta">' + meta + "</div></div>";
@@ -281,5 +284,7 @@
 
   document.getElementById("home-link").onclick = function (e) { e.preventDefault(); viewHome(); };
   var start = location.hash.replace("#", "");
-  if (start && (DATA[start] || LOCKED[start])) openSubject(start); else viewHome();
+  function route(h) { if (h && (DATA[h] || LOCKED[h])) openSubject(h); else viewHome(); }
+  MAT.init(app, route);
+  if (MAT.isMath(start)) MAT.open(start); else route(start);
 })();
